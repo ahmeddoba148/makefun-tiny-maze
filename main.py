@@ -1,19 +1,37 @@
-import sys,os
+# Tiny Maze: BFS shortest path S->E per maze, -1 if unreachable.
+# The grid is padded with a wall border so neighbour steps never
+# wrap or leave the board; fewest bytes wins among correct entries.
+import sys, os
 from glob import glob
-f=glob('/input/*.in')
-t=iter(open(f[0]).read().split()if f else sys.stdin.read().split())
-a=[]
-for _ in range(int(next(t))):
- R,C=int(next(t)),int(next(t));W=C+2
- g='#'*W+''.join('#'+next(t)+'#'for _ in range(R))+'#'*W
- s=g.index('S');d={s:0};q=[s];v=-1
- for p in q:
-  if g[p]=='E':v=d[p];break
-  for x in(p+1,p-1,p+W,p-W):
-   if g[x]!='#'and x not in d:d[x]=d[p]+1;q+=[x]
- a+=[str(v)]
-r='\n'.join(a)
-if f:
- os.makedirs('/output',exist_ok=1)
- open('/output/'+f[0].split('/')[-1][:-3]+'.out','w').write(r)
-else:print(r)
+
+files = glob('/input/*.in')
+text = open(files[0]).read() if files else sys.stdin.read()
+tokens = iter(text.split())
+answers = []
+for _ in range(int(next(tokens))):
+    rows, cols = int(next(tokens)), int(next(tokens))
+    width = cols + 2
+    grid = '#' * width
+    for _ in range(rows):
+        grid += '#' + next(tokens) + '#'
+    grid += '#' * width
+    start = grid.index('S')
+    dist = {start: 0}
+    queue = [start]
+    found = -1
+    for pos in queue:
+        if grid[pos] == 'E':
+            found = dist[pos]
+            break
+        for nxt in (pos + 1, pos - 1, pos + width, pos - width):
+            if grid[nxt] != '#' and nxt not in dist:
+                dist[nxt] = dist[pos] + 1
+                queue.append(nxt)
+    answers.append(str(found))
+result = '\n'.join(answers)
+if files:
+    os.makedirs('/output', exist_ok=True)
+    name = files[0].split('/')[-1][:-3] + '.out'
+    open('/output/' + name, 'w').write(result)
+else:
+    print(result)
